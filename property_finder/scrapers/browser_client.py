@@ -35,7 +35,7 @@ except ImportError:
     ChromeOptions = None  # type: ignore[assignment]
     SELENIUM_AVAILABLE = False
 
-Engine = Literal["playwright_cli", "playwright", "selenium"]
+Engine = Literal["auto", "playwright_cli", "playwright", "selenium"]
 
 
 def _resolve_playwright_cli() -> str | None:
@@ -82,11 +82,23 @@ class BrowserClient:
     def fetch_rendered_html(
         cls,
         url: str,
-        engine: Engine = "playwright_cli",
+        engine: Engine = "auto",
         wait_ms: int = 1500,
         timeout_ms: int = 30000,
     ) -> Dict[str, Any]:
         """Load a URL in a headless browser and return its rendered HTML and metadata."""
+        if engine == "auto":
+            errors = []
+            for name, fn in (
+                ("playwright", cls._fetch_with_playwright),
+                ("playwright_cli", cls._fetch_with_playwright_cli),
+                ("selenium", cls._fetch_with_selenium),
+            ):
+                try:
+                    return fn(url, wait_ms=wait_ms, timeout_ms=timeout_ms)
+                except Exception as exc:
+                    errors.append(f"{name}: {exc}")
+            raise RuntimeError("All browser engines failed: " + " | ".join(errors))
         if engine == "playwright_cli":
             return cls._fetch_with_playwright_cli(url, wait_ms=wait_ms, timeout_ms=timeout_ms)
         if engine == "playwright":
