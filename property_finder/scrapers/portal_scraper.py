@@ -7,6 +7,7 @@ Supports HTML parsing via BeautifulSoup4 and simulated live ingestion.
 from typing import List, Dict, Any, Optional
 from ..models import Property, PropertyType
 from .territories import US_TERRITORIES_AND_STATES
+from .browser_client import BrowserClient, Engine
 
 try:
     from bs4 import BeautifulSoup
@@ -78,3 +79,30 @@ class ListingPortalScraper:
             targets["territory_mls"] = f"https://www.flexmls.com/link.html?region={code}"
 
         return targets
+
+    @classmethod
+    def fetch_and_parse(
+        cls,
+        url: str,
+        source_portal: str = "general",
+        engine: Engine = "playwright",
+        wait_ms: int = 1500,
+        timeout_ms: int = 30000,
+    ) -> Dict[str, Any]:
+        """Render a URL using Playwright or Selenium and parse any listing cards found."""
+        rendered = BrowserClient.fetch_rendered_html(
+            url,
+            engine=engine,
+            wait_ms=wait_ms,
+            timeout_ms=timeout_ms,
+        )
+        listings = cls.parse_html_listings(rendered.get("html", ""), source_portal=source_portal)
+        return {
+            "engine": rendered.get("engine", engine),
+            "url": url,
+            "final_url": rendered.get("final_url", url),
+            "title": rendered.get("title", ""),
+            "html_length": len(rendered.get("html", "")),
+            "listings_count": len(listings),
+            "listings": listings,
+        }
