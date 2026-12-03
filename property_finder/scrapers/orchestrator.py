@@ -13,6 +13,7 @@ from ..models import Property, PropertyType
 from .facebook_scraper import FacebookMarketplaceScraper
 from .portal_scraper import ListingPortalScraper
 from .territories import US_TERRITORIES_AND_STATES
+from .browser_client import BrowserClient, Engine
 
 class MultiChannelPropertyScraper:
     """
@@ -23,6 +24,29 @@ class MultiChannelPropertyScraper:
     def __init__(self):
         self.fb_scraper = FacebookMarketplaceScraper()
         self.portal_scraper = ListingPortalScraper()
+        self.browser_client = BrowserClient
+
+    @staticmethod
+    def get_browser_status() -> Dict[str, bool]:
+        """Return availability of Playwright and Selenium browser backends."""
+        return BrowserClient.check_availability()
+
+    def render_and_extract(
+        self,
+        url: str,
+        source_portal: str = "general",
+        engine: Engine = "playwright",
+        wait_ms: int = 1500,
+        timeout_ms: int = 30000,
+    ) -> Dict[str, Any]:
+        """Render an authorized page via Playwright or Selenium and extract listing cards."""
+        return self.portal_scraper.fetch_and_parse(
+            url=url,
+            source_portal=source_portal,
+            engine=engine,
+            wait_ms=wait_ms,
+            timeout_ms=timeout_ms,
+        )
 
     def generate_deep_dive_plan(
         self,
