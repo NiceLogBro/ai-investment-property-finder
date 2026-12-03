@@ -148,7 +148,7 @@ def create_app() -> Any:
     @app.post("/api/browser/render")
     def browser_render(
         url: str,
-        engine: str = Query("playwright", pattern="^(playwright|selenium)$"),
+        engine: str = Query("auto", pattern="^(auto|playwright|playwright_cli|selenium)$"),
         source_portal: str = "general",
         wait_ms: int = 1500,
     ):
