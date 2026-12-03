@@ -35,7 +35,7 @@ class MultiChannelPropertyScraper:
         self,
         url: str,
         source_portal: str = "general",
-        engine: Engine = "playwright",
+        engine: Engine = "auto",
         wait_ms: int = 1500,
         timeout_ms: int = 30000,
     ) -> Dict[str, Any]:
